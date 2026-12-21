@@ -124,9 +124,13 @@ export default {
          if (m.status === 'fault') faultAlerts.push(m);
       }
 
-      // Generate HITL token
+      // Generate HITL token. Fail closed: never sign approval links with a fallback key.
+      if (!env.WEBHOOK_SECRET) {
+        console.error('WEBHOOK_SECRET is not configured; skipping fleet briefing (HITL links cannot be signed).');
+        return;
+      }
       const encoder = new TextEncoder();
-      const secret = env.WEBHOOK_SECRET || 'dummy_secret';
+      const secret = env.WEBHOOK_SECRET;
       const keyMaterial = await crypto.subtle.importKey(
         'raw', encoder.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']
       );
@@ -577,8 +581,13 @@ if (request.method === 'PUT' && url.pathname.includes('/v1/internal/vending/plan
         return new Response('Missing Signature', { status: 401 });
       }
 
+      if (!env.WEBHOOK_SECRET) {
+        console.error('WEBHOOK_SECRET is not configured; refusing telemetry webhook (fail closed).');
+        return new Response('Webhook verification is not configured', { status: 503 });
+      }
+
       const body = await request.text();
-      const secret = env.WEBHOOK_SECRET || 'dummy_secret';
+      const secret = env.WEBHOOK_SECRET;
 
       // HMAC SHA-256 Validation Logic
       const encoder = new TextEncoder();
