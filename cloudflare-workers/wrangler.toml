@@ -2,9 +2,10 @@ name = "vendos-telemetry-webhook"
 main = "index.js"
 compatibility_date = "2024-05-12"
 
-# Example environment variables (do not store actual secrets here)
+# Do not store secrets in [vars].
+# Set WEBHOOK_SECRET with: wrangler secret put WEBHOOK_SECRET
+# (Nayax webhook HMAC key and HITL link signing key. The worker fails closed if it is missing.)
 [vars]
-WEBHOOK_SECRET = "simulated_secret_for_validation"
 
 [[kv_namespaces]]
 binding = "VENDOS_MACHINE_STATE"
